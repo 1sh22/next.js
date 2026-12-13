@@ -8,6 +8,7 @@
  */
 
 import { io } from './io-utils'
+import { markPatched, unpatched } from './patched-function'
 
 if (process.env.NEXT_RUNTIME === 'edge') {
   // nothing to patch
@@ -21,13 +22,14 @@ if (process.env.NEXT_RUNTIME === 'edge') {
 
   const randomUUIDExpression = "`require('node:crypto').randomUUID()`"
   try {
-    const _randomUUID = nodeCrypto.randomUUID
+    const _randomUUID = unpatched(nodeCrypto.randomUUID)
     nodeCrypto.randomUUID = function randomUUID() {
       io(randomUUIDExpression, 'crypto')
       // TODO(as-any): pre-existing cast, not yet reviewed
       // eslint-disable-next-line @next/internal/no-as-any
       return _randomUUID.apply(this, arguments as any)
     }
+    markPatched(nodeCrypto.randomUUID, _randomUUID)
   } catch {
     console.error(
       `Failed to install ${randomUUIDExpression} extension. When using \`cacheComponents\` calling this function will not correctly trigger dynamic behavior.`
@@ -36,7 +38,7 @@ if (process.env.NEXT_RUNTIME === 'edge') {
 
   const randomBytesExpression = "`require('node:crypto').randomBytes(size)`"
   try {
-    const _randomBytes = nodeCrypto.randomBytes
+    const _randomBytes = unpatched(nodeCrypto.randomBytes)
     // @ts-expect-error -- TODO: tell TS the overloads are preserved
     nodeCrypto.randomBytes = function randomBytes() {
       if (typeof arguments[1] !== 'function') {
@@ -47,6 +49,7 @@ if (process.env.NEXT_RUNTIME === 'edge') {
       // eslint-disable-next-line @next/internal/no-as-any
       return _randomBytes.apply(this, arguments as any)
     }
+    markPatched(nodeCrypto.randomBytes, _randomBytes)
   } catch {
     console.error(
       `Failed to install ${randomBytesExpression} extension. When using \`cacheComponents\` calling this function without a callback argument will not correctly trigger dynamic behavior.`
@@ -56,7 +59,7 @@ if (process.env.NEXT_RUNTIME === 'edge') {
   const randomFillSyncExpression =
     "`require('node:crypto').randomFillSync(...)`"
   try {
-    const _randomFillSync = nodeCrypto.randomFillSync
+    const _randomFillSync = unpatched(nodeCrypto.randomFillSync)
     // @ts-expect-error -- TODO: tell TS the overloads are preserved
     nodeCrypto.randomFillSync = function randomFillSync() {
       io(randomFillSyncExpression, 'crypto')
@@ -64,6 +67,7 @@ if (process.env.NEXT_RUNTIME === 'edge') {
       // eslint-disable-next-line @next/internal/no-as-any
       return _randomFillSync.apply(this, arguments as any)
     }
+    markPatched(nodeCrypto.randomFillSync, _randomFillSync)
   } catch {
     console.error(
       `Failed to install ${randomFillSyncExpression} extension. When using \`cacheComponents\` calling this function will not correctly trigger dynamic behavior.`
@@ -72,7 +76,7 @@ if (process.env.NEXT_RUNTIME === 'edge') {
 
   const randomIntExpression = "`require('node:crypto').randomInt(min, max)`"
   try {
-    const _randomInt = nodeCrypto.randomInt
+    const _randomInt = unpatched(nodeCrypto.randomInt)
     // @ts-expect-error -- TODO: tell TS the overloads are preserved
     nodeCrypto.randomInt = function randomInt() {
       if (typeof arguments[2] !== 'function') {
@@ -83,6 +87,7 @@ if (process.env.NEXT_RUNTIME === 'edge') {
       // eslint-disable-next-line @next/internal/no-as-any
       return _randomInt.apply(this, arguments as any)
     }
+    markPatched(nodeCrypto.randomInt, _randomInt)
   } catch {
     console.error(
       `Failed to install ${randomBytesExpression} extension. When using \`cacheComponents\` calling this function without a callback argument will not correctly trigger dynamic behavior.`
@@ -92,7 +97,7 @@ if (process.env.NEXT_RUNTIME === 'edge') {
   const generatePrimeSyncExpression =
     "`require('node:crypto').generatePrimeSync(...)`"
   try {
-    const _generatePrimeSync = nodeCrypto.generatePrimeSync
+    const _generatePrimeSync = unpatched(nodeCrypto.generatePrimeSync)
     // @ts-expect-error -- TODO: tell TS the overloads are preserved
     nodeCrypto.generatePrimeSync = function generatePrimeSync() {
       io(generatePrimeSyncExpression, 'crypto')
@@ -100,6 +105,7 @@ if (process.env.NEXT_RUNTIME === 'edge') {
       // eslint-disable-next-line @next/internal/no-as-any
       return _generatePrimeSync.apply(this, arguments as any)
     }
+    markPatched(nodeCrypto.generatePrimeSync, _generatePrimeSync)
   } catch {
     console.error(
       `Failed to install ${generatePrimeSyncExpression} extension. When using \`cacheComponents\` calling this function will not correctly trigger dynamic behavior.`
@@ -109,7 +115,7 @@ if (process.env.NEXT_RUNTIME === 'edge') {
   const generateKeyPairSyncExpression =
     "`require('node:crypto').generateKeyPairSync(...)`"
   try {
-    const _generateKeyPairSync = nodeCrypto.generateKeyPairSync
+    const _generateKeyPairSync = unpatched(nodeCrypto.generateKeyPairSync)
     // @ts-expect-error -- TODO: tell TS the overloads are preserved
     nodeCrypto.generateKeyPairSync = function generateKeyPairSync() {
       io(generateKeyPairSyncExpression, 'crypto')
@@ -117,6 +123,7 @@ if (process.env.NEXT_RUNTIME === 'edge') {
       // eslint-disable-next-line @next/internal/no-as-any
       return _generateKeyPairSync.apply(this, arguments as any)
     }
+    markPatched(nodeCrypto.generateKeyPairSync, _generateKeyPairSync)
   } catch {
     console.error(
       `Failed to install ${generateKeyPairSyncExpression} extension. When using \`cacheComponents\` calling this function will not correctly trigger dynamic behavior.`
@@ -126,13 +133,14 @@ if (process.env.NEXT_RUNTIME === 'edge') {
   const generateKeySyncExpression =
     "`require('node:crypto').generateKeySync(...)`"
   try {
-    const _generateKeySync = nodeCrypto.generateKeySync
+    const _generateKeySync = unpatched(nodeCrypto.generateKeySync)
     nodeCrypto.generateKeySync = function generateKeySync() {
       io(generateKeySyncExpression, 'crypto')
       // TODO(as-any): pre-existing cast, not yet reviewed
       // eslint-disable-next-line @next/internal/no-as-any
       return _generateKeySync.apply(this, arguments as any)
     }
+    markPatched(nodeCrypto.generateKeySync, _generateKeySync)
   } catch {
     console.error(
       `Failed to install ${generateKeySyncExpression} extension. When using \`cacheComponents\` calling this function will not correctly trigger dynamic behavior.`

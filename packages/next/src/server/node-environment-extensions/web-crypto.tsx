@@ -8,6 +8,7 @@
  */
 
 import { io } from './io-utils'
+import { markPatched, unpatched } from './patched-function'
 
 let webCrypto: typeof crypto
 if (process.env.NEXT_RUNTIME === 'edge') {
@@ -24,13 +25,14 @@ if (process.env.NEXT_RUNTIME === 'edge') {
 
 const getRandomValuesExpression = '`crypto.getRandomValues()`'
 try {
-  const _getRandomValues = webCrypto.getRandomValues
+  const _getRandomValues = unpatched(webCrypto.getRandomValues)
   webCrypto.getRandomValues = function getRandomValues() {
     io(getRandomValuesExpression, 'crypto')
     // TODO(as-any): pre-existing cast, not yet reviewed
     // eslint-disable-next-line @next/internal/no-as-any
     return _getRandomValues.apply(webCrypto, arguments as any)
   }
+  markPatched(webCrypto.getRandomValues, _getRandomValues)
 } catch {
   console.error(
     `Failed to install ${getRandomValuesExpression} extension. When using \`cacheComponents\` calling this function will not correctly trigger dynamic behavior.`
@@ -39,13 +41,14 @@ try {
 
 const randomUUIDExpression = '`crypto.randomUUID()`'
 try {
-  const _randomUUID = webCrypto.randomUUID
+  const _randomUUID = unpatched(webCrypto.randomUUID)
   webCrypto.randomUUID = function randomUUID() {
     io(randomUUIDExpression, 'crypto')
     // TODO(as-any): pre-existing cast, not yet reviewed
     // eslint-disable-next-line @next/internal/no-as-any
     return _randomUUID.apply(webCrypto, arguments as any)
   } as typeof _randomUUID
+  markPatched(webCrypto.randomUUID, _randomUUID)
 } catch {
   console.error(
     `Failed to install ${getRandomValuesExpression} extension. When using \`cacheComponents\` calling this function will not correctly trigger dynamic behavior.`

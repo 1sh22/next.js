@@ -5,6 +5,7 @@ import {
   getOrCreateGlobalAsyncLocalStorage,
 } from '../app-render/async-local-storage'
 import * as Queue from '../../lib/intrusive-queue'
+import { markPatched, unpatched } from './patched-function'
 
 type Execution = {
   state: ExecutionState
@@ -35,9 +36,9 @@ const originals = ((globalThis as any)[FAST_SET_IMMEDIATE_ORIGINALS_KEY] ??
   // TODO(as-any): pre-existing cast, not yet reviewed
   // eslint-disable-next-line @next/internal/no-as-any
   ((globalThis as any)[FAST_SET_IMMEDIATE_ORIGINALS_KEY] = {
-    setImmediate: globalThis.setImmediate,
-    clearImmediate: globalThis.clearImmediate,
-    nextTick: process.nextTick,
+    setImmediate: unpatched(globalThis.setImmediate),
+    clearImmediate: unpatched(globalThis.clearImmediate),
+    nextTick: unpatched(process.nextTick),
   })) as FastSetImmediateOriginals
 
 let wasEnabledAtLeastOnce = false
@@ -51,7 +52,8 @@ const originalNextTick = originals.nextTick
 const originalSetImmediatePromisify: (typeof setImmediate)['__promisify__'] =
   typeof originalSetImmediate === 'function'
     ? // @ts-expect-error: the types for `promisify.custom` are strange
-      originalSetImmediate[promisify.custom]
+      // Node resolves this from `node:timers/promises`, which we patch.
+      unpatched(originalSetImmediate[promisify.custom])
     : // if setImmediate is not defined, we must be in the edge runtime,
       // and won't ever enable the patch, so this can be a dummy value
       undefined!
@@ -77,6 +79,11 @@ function install() {
       patchedSetImmediatePromise as typeof import('node:timers/promises').setImmediate
 
     process.nextTick = patchedNextTick
+
+    markPatched(patchedSetImmediate, originalSetImmediate)
+    markPatched(patchedSetImmediatePromise, originalSetImmediatePromisify)
+    markPatched(patchedClearImmediate, originalClearImmediate)
+    markPatched(patchedNextTick, originalNextTick)
   }
 }
 
